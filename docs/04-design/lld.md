@@ -84,33 +84,49 @@ run_id, task, system or model, split_scheme, metric, value, ci_low, ci_high, n_e
 @dataclass(frozen=True)
 class Span:
     message_id: str
-    field: str          # person | organization | date | amount | action_item
+    field: str  # person | organization | date | amount | action_item
     start: int
     end: int
     norm_value: str | None = None
     confidence: float | None = None
 
+
 class Extractor(Protocol):
     name: str
     version: str
+
     def extract(self, message_id: str, text: str) -> list[Span]: ...
     def extract_batch(self, rows: Iterable[tuple[str, str]]) -> list[Span]: ...
 ```
 
 ```python
 # evaluate/metrics.py
-def score(pred: pd.DataFrame, gold: pd.DataFrame, *, match: Literal["strict","lenient"]) -> pd.DataFrame: ...
+def score(
+    pred: pd.DataFrame, gold: pd.DataFrame, *, match: Literal["strict", "lenient"]
+) -> pd.DataFrame: ...
+
 
 # evaluate/bootstrap.py
 def cluster_bootstrap(
-    pred: pd.DataFrame, gold: pd.DataFrame, *, metric: Callable,
-    n_boot: int = 10_000, seed: int, cluster_col: str = "message_id",
+    pred: pd.DataFrame,
+    gold: pd.DataFrame,
+    *,
+    metric: Callable,
+    n_boot: int = 10_000,
+    seed: int,
+    cluster_col: str = "message_id",
 ) -> BootstrapResult: ...
 
+
 def paired_bootstrap_diff(
-    pred_a: pd.DataFrame, pred_b: pd.DataFrame, gold: pd.DataFrame, *,
-    metric: Callable, n_boot: int = 10_000, seed: int,
-) -> BootstrapResult: ...   # resamples emails once, evaluates both systems on the same resample
+    pred_a: pd.DataFrame,
+    pred_b: pd.DataFrame,
+    gold: pd.DataFrame,
+    *,
+    metric: Callable,
+    n_boot: int = 10_000,
+    seed: int,
+) -> BootstrapResult: ...  # resamples emails once, evaluates both systems on the same resample
 ```
 
 ```python
